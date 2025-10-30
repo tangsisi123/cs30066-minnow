@@ -25,6 +25,11 @@ protected:
   // Please add any additional state to the ByteStream here, and not to the Writer and Reader interfaces.
   uint64_t capacity_;
   bool error_ {};
+  
+  std::string buffer_;   
+  uint64_t bytes_pushed_ = 0;    // 总写入字节数
+  uint64_t bytes_popped_ = 0;    // 总读取字节数
+  bool is_closed_ = false;       // 写入是否已关闭
 };
 
 class Writer : public ByteStream
