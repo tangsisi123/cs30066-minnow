@@ -10,27 +10,27 @@ using namespace std;
 void get_URL( const string& host, const string& path )
 {
 
-    TCPSocket socket;
-    socket.connect(Address(host, "http"));  
+  TCPSocket socket;
+  socket.connect( Address( host, "http" ) );
 
-    string request = "GET " + path + " HTTP/1.1\r\n"; 
-    request += "Host: " + host + "\r\n";              // 主机头
-    request += "Connection: close\r\n";               // 告诉服务器发送完数据就关闭连接
-    request += "\r\n";                                // 空行表示请求结束
+  string request = "GET " + path + " HTTP/1.1\r\n";
+  request += "Host: " + host + "\r\n"; // 主机头
+  request += "Connection: close\r\n";  // 告诉服务器发送完数据就关闭连接
+  request += "\r\n";                   // 空行表示请求结束
 
-    //发送请求给服务器
-    socket.write(request);
-    // 读取服务器返回的所有数据，并输出到cout
-    string response;
-    while (!socket.eof()) {  // 循环读取直到连接关闭
-        string buffer;
-        socket.read(buffer);  // 读取数据到缓冲区
-        response += buffer;   // 拼接缓冲区内容
-    }
+  //发送请求给服务器
+  socket.write( request );
+  // 读取服务器返回的所有数据，并输出到cout
+  string response;
+  while ( !socket.eof() ) { // 循环读取直到连接关闭
+    string buffer;
+    socket.read( buffer ); // 读取数据到缓冲区
+    response += buffer;    // 拼接缓冲区内容
+  }
 
-    cout << response;
-    // 关闭连接
-    socket.close();
+  cout << response;
+  // 关闭连接
+  socket.close();
 }
 int main( int argc, char* argv[] )
 {

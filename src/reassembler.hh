@@ -1,12 +1,21 @@
 #pragma once
 
 #include "byte_stream.hh"
+#include <map>
+#include <string>
+
 
 class Reassembler
 {
 public:
   // Construct Reassembler to write into given ByteStream.
-  explicit Reassembler( ByteStream&& output ) : output_( std::move( output ) ) {}
+  explicit Reassembler( ByteStream&& output )
+  : _output( std::move(output) ),
+    _next_index( 0 ),
+    _segments(),                // 明确默认构造
+    _unassembled_bytes( 0 ),
+    _eof_seen( false ),
+    _eof_index( 0 ) {}
 
   /*
    * Insert a new substring to be reassembled into a ByteStream.
@@ -34,12 +43,17 @@ public:
   uint64_t bytes_pending() const;
 
   // Access output stream reader
-  Reader& reader() { return output_.reader(); }
-  const Reader& reader() const { return output_.reader(); }
+  Reader& reader() { return _output.reader(); }
+  const Reader& reader() const { return _output.reader(); }
 
   // Access output stream writer, but const-only (can't write from outside)
-  const Writer& writer() const { return output_.writer(); }
+  const Writer& writer() const { return _output.writer(); }
 
 private:
-  ByteStream output_; // the Reassembler writes to this ByteStream
+  ByteStream _output; // the Reassembler writes to this ByteStream
+  uint64_t _next_index {0};                         // 下一个要写入到 ByteStream 的索引
+  std::map<uint64_t, std::string> _segments;        // 未拼接的片段：起点 -> 内容（不重叠、去重后）
+  uint64_t _unassembled_bytes {0};                  // _segments 中所有字节总数（去重后）
+  bool _eof_seen {false};                           // 是否收到最后一段
+  uint64_t _eof_index {0};                          // EOF 的位置：最后一个字节之后的索引（[0, eof_index) 为完整流）
 };
