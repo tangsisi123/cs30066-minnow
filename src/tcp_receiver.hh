@@ -27,4 +27,7 @@ public:
 
 private:
   Reassembler reassembler_;
+  std::optional<Wrap32> isn_ {};       // 初始序号（收到 SYN 后设置）
+  uint64_t checkpoint_ = 0;            // 用作 unwrap 的基准（第一未组装字节）
+  bool rst_ { false };  
 };
